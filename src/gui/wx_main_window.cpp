@@ -26,6 +26,7 @@
 #include "wx_settings_panel.h"
 #include "wx_project_panel.h"
 #include "wx_help_panel.h"
+#include "app_info.h"
 #include "../core/engine.h"
 #include <wx/combobox.h>
 #include <wx/filename.h>
@@ -33,53 +34,11 @@
 #include <wx/msgdlg.h>
 #include <wx/statbmp.h>
 #include <wx/stdpaths.h>
-#include <filesystem>
 #include <iostream>
-#include <optional>
 
 namespace tpanar_ns {
 
 namespace {
-
-std::optional<wxImage> load_logo_image() {
-    namespace fs = std::filesystem;
-
-    const fs::path exe_path(wxStandardPaths::Get().GetExecutablePath().ToStdString());
-    const fs::path exe_dir = exe_path.parent_path();
-    const fs::path resources_dir(wxStandardPaths::Get().GetResourcesDir().ToStdString());
-    const fs::path cwd = fs::current_path();
-    const fs::path logo_name = fs::path("imgs") / "tpanar.png";
-
-    const fs::path candidates[] = {
-        cwd / logo_name,
-        exe_dir / logo_name,
-        exe_dir / ".." / logo_name,
-        exe_dir / ".." / "share" / "tpanar" / logo_name,
-        resources_dir / logo_name,
-        fs::path("/usr/local/share/tpanar") / logo_name,
-        fs::path("/usr/share/tpanar") / logo_name,
-    };
-
-    for (const fs::path& candidate : candidates) {
-        const fs::path normalized = candidate.lexically_normal();
-        if (!fs::exists(normalized)) {
-            continue;
-        }
-
-        wxImage image;
-        if (image.LoadFile(wxString::FromUTF8(normalized.string()), wxBITMAP_TYPE_PNG)) {
-            return image;
-        }
-    }
-
-    return std::nullopt;
-}
-
-wxBitmap scaled_logo_bitmap(const wxImage& image, int width, int height) {
-    wxImage scaled = image.Copy();
-    scaled.Rescale(width, height, wxIMAGE_QUALITY_HIGH);
-    return wxBitmap(scaled);
-}
 
 constexpr int kUiTimerIntervalMs = 16;
 
